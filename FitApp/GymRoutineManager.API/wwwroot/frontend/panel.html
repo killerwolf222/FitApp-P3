@@ -1,0 +1,1998 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitApp - Administrador de Rutinas de Gimnasio</title>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e293b, #7c3aed, #1e293b);
+            min-height: 100vh;
+            color: #ffffff;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #8b5cf6, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            color: #cbd5e1;
+            font-size: 1.1em;
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 12px;
+            padding: 8px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 15px 20px;
+            background: none;
+            border: none;
+            color: #cbd5e1;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-size: 1em;
+            font-weight: 500;
+        }
+
+        .nav-tab.active {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            color: white;
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+        }
+
+        .nav-tab:hover:not(.active) {
+            background: rgba(75, 85, 99, 0.5);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(30, 41, 59, 0.8);
+            padding: 25px;
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-card h3 {
+            color: #cbd5e1;
+            font-size: 0.9em;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-card .value {
+            font-size: 2.2em;
+            font-weight: bold;
+            background: linear-gradient(135deg, #8b5cf6, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .chart-container {
+            background: rgba(30, 41, 59, 0.8);
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+        }
+
+        .chart-container h3 {
+            margin-bottom: 20px;
+            color: #cbd5e1;
+        }
+
+        .chart {
+            width: 100%;
+            height: 300px;
+            position: relative;
+        }
+
+        .routines-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .routine-card {
+            background: rgba(30, 41, 59, 0.8);
+            padding: 25px;
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+        }
+
+        .routine-card h3 {
+            color: #8b5cf6;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .routine-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .routine-header h3 {
+            margin-bottom: 0;
+        }
+
+        .delete-btn {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.8em;
+        }
+
+        .delete-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4);
+        }
+
+        .exercise {
+            background: rgba(75, 85, 99, 0.3);
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .exercise-info {
+            flex: 1;
+        }
+
+        .exercise-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .exercise-details {
+            color: #cbd5e1;
+            font-size: 0.9em;
+        }
+
+        .exercise-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9em;
+        }
+
+        .start-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4);
+        }
+
+        .progress-btn {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9em;
+        }
+
+        .progress-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+        }
+
+        .timer-container {
+            max-width: 400px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .timer-card {
+            background: rgba(30, 41, 59, 0.9);
+            padding: 40px;
+            border-radius: 20px;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            box-shadow: 0 8px 32px rgba(139, 92, 246, 0.2);
+        }
+
+        .timer-display {
+            font-size: 4em;
+            font-weight: bold;
+            margin: 20px 0;
+            background: linear-gradient(135deg, #8b5cf6, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .timer-progress {
+            width: 100%;
+            height: 8px;
+            background: rgba(75, 85, 99, 0.5);
+            border-radius: 4px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .timer-progress-bar {
+            height: 100%;
+            background: linear-gradient(135deg, #8b5cf6, #06b6d4);
+            width: 0%;
+            transition: width 1s linear;
+            border-radius: 4px;
+        }
+
+        .timer-controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .timer-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .timer-btn.start {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+
+        .timer-btn.pause {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+        }
+
+        .timer-btn.reset {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+        }
+
+        .timer-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .timer-btn:disabled {
+            background: #374151;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .form-container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .form-card {
+            background: rgba(30, 41, 59, 0.8);
+            padding: 30px;
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #cbd5e1;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid rgba(75, 85, 99, 0.5);    
+            border-radius: 8px;
+            background: rgba(75, 85, 99, 0.3);
+            color: white;
+            font-size: 1em;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #8b5cf6;
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+        }
+
+        .exercise-inputs {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr 1.5fr;
+            gap: 10px;
+            align-items: end;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .exercise-list {
+            margin-top: 20px;
+        }
+
+        .exercise-list h4 {
+            margin-bottom: 15px;
+            color: #8b5cf6;
+        }
+
+        .exercise-item {
+            background: rgba(75, 85, 99, 0.3);
+            padding: 12px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .current-exercise {
+            background: rgba(139, 92, 246, 0.2);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(139, 92, 246, 0.3);
+        }
+
+        .current-exercise p {
+            margin: 0;
+            color: #cbd5e1;
+        }
+
+        .timer-settings {
+            margin-bottom: 20px;
+        }
+
+        .timer-settings input {
+            width: 80px;
+            padding: 8px;
+            border: 1px solid rgba(75, 85, 99, 0.5);
+            border-radius: 6px;
+            background: rgba(75, 85, 99, 0.3);
+            color: white;
+            text-align: center;
+        }
+
+        .logout-btn {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1em;
+            position: absolute;
+            top: 20px;
+            right: 20px;
+        }
+
+        .logout-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4);
+        }
+
+        /* Nuevos estilos para modal de progreso */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: rgba(30, 41, 59, 0.95);
+            margin: 10% auto;
+            padding: 30px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h3 {
+            color: #8b5cf6;
+            margin: 0;
+        }
+
+        .close {
+            color: #cbd5e1;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .close:hover {
+            color: #8b5cf6;
+        }
+
+        .progress-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .exercise-inputs {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-tabs {
+                flex-wrap: wrap;
+            }
+
+            .nav-tab {
+                flex: 1 1 calc(50% - 10px);
+                margin: 5px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🏋️ FITAPP</h1>
+            <p>Tu administrador personal de rutinas de gimnasio</p>
+        </div>
+
+        <!-- Navigation -->
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showTab('dashboard')">📊 Panel</button>
+            <button class="nav-tab" onclick="showTab('routines')">📅 Rutinas</button>
+            <button class="nav-tab" onclick="showTab('timer')">⏱️ Tiempo</button>
+            <button class="nav-tab" onclick="showTab('create')">➕ Crear Rutina</button>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Total Entrenamientos</h3>
+                    <div class="value" id="totalWorkouts">Cargando...</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Rutinas Activas</h3>
+                    <div class="value" id="routineCount">Cargando...</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Peso Máximo</h3>
+                    <div class="value" id="maxWeightDisplay">Cargando...</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Racha Actual</h3>
+                    <div class="value" id="streakDisplay">Cargando...</div>
+                </div>
+            </div>
+            
+            <div class="chart-container">
+                <h3>Progreso de Entrenamiento</h3>
+                <canvas id="progressChart" class="chart"></canvas>
+            </div>
+        </div>
+
+        <!-- Routines Tab -->
+        <div id="routines" class="tab-content">
+            <h2 style="margin-bottom: 20px;">Mis Rutinas</h2>
+            <div class="routines-grid" id="routinesContainer">
+                <p class="loading">Cargando rutinas...</p>
+            </div>
+        </div>
+
+        <!-- Timer Tab -->
+        <div id="timer" class="tab-content">
+            <div class="timer-container">
+                <div class="timer-card">
+                    <h2>Cronómetro de Descanso</h2>
+                    
+                    <div id="currentExerciseInfo" class="current-exercise" style="display: none;">
+                        <p><strong>Ejercicio actual:</strong></p>
+                        <p id="currentExerciseName"></p>
+                    </div>
+
+                    <div class="timer-display" id="timerDisplay">01:00</div>
+                    
+                    <div class="timer-progress">
+                        <div class="timer-progress-bar" id="progressBar"></div>
+                    </div>
+
+                    <div class="timer-settings">
+                        <label>Duración (segundos): </label>
+                        <input type="number" id="timerDuration" value="60" min="1" max="600">
+                    </div>
+
+                    <div class="timer-controls">
+                        <button class="timer-btn start" id="startBtn" onclick="startTimer()">▶️ Iniciar</button>
+                        <button class="timer-btn pause" id="pauseBtn" onclick="pauseTimer()" disabled>⏸️ Pausar</button>
+                        <button class="timer-btn reset" id="resetBtn" onclick="resetTimer()">🔄 Reiniciar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Create Routine Tab -->
+        <div id="create" class="tab-content">
+            <div class="form-container">
+                <div class="form-card">
+                    <h2>Crear Nueva Rutina</h2>
+                    
+                    <div class="form-group">
+                        <label>Nombre de la Rutina</label>
+                        <input type="text" id="routineName" placeholder="Ej: Push Day, Pull Day, Leg Day...">
+                    </div>
+
+                    <hr style="border: 1px solid rgba(75, 85, 99, 0.5); margin: 30px 0;">
+
+                    <h3 style="margin-bottom: 15px;">Agregar Ejercicio</h3>
+                    <div class="exercise-inputs">
+                        <div class="form-group">
+                            <label>Ejercicio</label>
+                            <input type="text" id="exerciseName" placeholder="Nombre del ejercicio">
+                        </div>
+                        <div class="form-group">
+                            <label>Series</label>
+                            <input type="number" id="exerciseSets" value="3" min="1">
+                        </div>
+                        <div class="form-group">
+                            <label>Reps</label>
+                            <input type="number" id="exerciseReps" value="10" min="1">
+                        </div>
+                        <div class="form-group">
+                            <label>Peso (kg)</label>
+                            <input type="number" id="exerciseWeight" value="0" min="0" step="0.5">
+                        </div>
+                        <div class="form-group">
+                            <label>Fecha</label>
+                            <input type="date" id="exerciseDate">
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="addExercise()" style="margin-top: 10px;">Agregar Ejercicio</button>
+
+                    <div class="exercise-list" id="exerciseList" style="display: none;">
+                        <h4>Ejercicios en la Rutina</h4>
+                        <div id="exerciseItems"></div>
+                        <button class="btn btn-success" onclick="saveRoutine()" style="width: 100%; margin-top: 15px;">Guardar Rutina</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal para registrar progreso -->
+        <div id="progressModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Registrar Progreso</h3>
+                    <span class="close" onclick="closeProgressModal()">&times;</span>
+                </div>
+                <div class="progress-form">
+                    <div class="form-group">
+                        <label>Ejercicio:</label>
+                        <input type="text" id="modalExerciseName" readonly>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Peso (kg):</label>
+                            <input type="number" id="modalWeight" step="0.5" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Fecha:</label>
+                            <input type="date" id="modalDate">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Series:</label>
+                            <input type="number" id="modalSets" min="1" value="3">
+                        </div>
+                        <div class="form-group">
+                            <label>Repeticiones:</label>
+                            <input type="number" id="modalReps" min="1" value="10">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Notas (opcional):</label>
+                        <input type="text" id="modalNotes" placeholder="Ej: Se sintió fácil, aumentar peso...">
+                    </div>
+                    <button class="btn btn-success" onclick="saveProgress()" style="width: 100%;">Guardar Progreso</button>
+                </div>
+            </div>
+        </div>
+
+        <button id="btn-logout" class="logout-btn">Cerrar sesión</button>
+    </div>
+
+<script>
+const API_BASE_URL_PROGRESS = '/api/progress';
+const API_BASE_URL_ROUTINE = '/api/routine';
+const API_BASE_URL_EXERCISE = '/api/exercise';
+
+let routines = [];
+let currentRoutine = { name: '', exercises: [] };
+let timerInterval = null;
+let currentTime = 60;
+let timerDuration = 60;
+let isRunning = false;
+let currentExercise = null;
+
+
+async function getProgressData() {
+    try {
+        const res = await fetch(API_BASE_URL_PROGRESS);
+        
+        if (!res.ok) {
+            console.warn(`Error en API de progreso: ${res.status}`);
+            return [];
+        }
+        
+        const text = await res.text();
+        
+        // Verificar si la respuesta está vacía
+        if (!text.trim()) {
+            console.log('Respuesta vacía de la API de progreso');
+            return [];
+        }
+        
+        try {
+            const data = JSON.parse(text);
+            return Array.isArray(data) ? data : [];
+        } catch (parseError) {
+            console.error('Error parseando JSON del progreso:', parseError);
+            console.error('Texto recibido:', text);
+            return [];
+        }
+    } catch (err) {
+        console.error('Error obteniendo datos de progreso:', err);
+        return [];
+    }
+}
+
+
+async function getDashboardStats() {
+    try {
+        const [progressData, routinesData] = await Promise.all([
+            getProgressData(),
+            fetch(API_BASE_URL_ROUTINE).then(res => res.ok ? res.json() : [])
+        ]);
+
+        console.log('Progress data recibida:', progressData);
+        console.log('Routines data recibida:', routinesData);
+
+        const stats = {
+            totalRoutines: routinesData.length || 0,
+            maxWeight: 0,
+            streak: 0,
+            totalWorkouts: progressData.length || 0,
+            recentProgress: []
+        };
+
+        if (progressData.length > 0) {
+            // Buscar peso máximo en diferentes campos posibles
+            const weights = progressData.map(p => {
+                const weight = parseFloat(
+                    p.ProgressValue || 
+                    p.peso || 
+                    p.Weight || 
+                    p.weight || 
+                    p.Peso || 
+                    0
+                );
+                return isNaN(weight) ? 0 : weight;
+            }).filter(w => w > 0);
+            
+            stats.maxWeight = weights.length > 0 ? Math.max(...weights) : 0;
+            stats.streak = calculateWorkoutStreak(progressData);
+            stats.recentProgress = processProgressForChart(progressData);
+        }
+
+        console.log('Stats calculadas:', stats);
+        return stats;
+    } catch (err) {
+        console.error('Error obteniendo estadísticas del dashboard:', err);
+        return {
+            totalRoutines: 0,
+            maxWeight: 0,
+            streak: 0,
+            totalWorkouts: 0,
+            recentProgress: []
+        };
+    }
+}
+
+
+function calculateWorkoutStreak(progressData) {
+    if (progressData.length === 0) return 0;
+
+    const workoutDates = [...new Set(
+        progressData.map(p => {
+            const dateStr = p.Fecha || p.fecha || p.date || p.Date;
+            if (!dateStr) return null;
+            
+            try {
+                const date = new Date(dateStr);
+                return date.toDateString();
+            } catch (e) {
+                return null;
+            }
+        }).filter(date => date !== null)
+    )].sort((a, b) => new Date(b) - new Date(a));
+
+    if (workoutDates.length === 0) return 0;
+
+    let streak = 0;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    for (let i = 0; i < workoutDates.length; i++) {
+        const workoutDate = new Date(workoutDates[i]);
+        const expectedDate = new Date(today);
+        expectedDate.setDate(today.getDate() - i);
+
+        if (workoutDate.getTime() === expectedDate.getTime()) {
+            streak++;
+        } else {
+            break;
+        }
+    }
+
+    return streak;
+}
+
+
+function processProgressForChart(progressData) {
+    if (progressData.length === 0) return [];
+
+    // Agrupar por ejercicio y fecha
+    const exerciseProgress = {};
+    
+    progressData.forEach(p => {
+        const exerciseName = p.Ejercicio || p.ejercicio || p.ExerciseName || 'Sin nombre';
+        const date = new Date(p.Fecha || p.fecha || p.date).toISOString().split('T')[0];
+        const weight = parseFloat(p.ProgressValue || p.peso || p.Weight || p.weight || 0);
+
+        if (weight > 0) {
+            if (!exerciseProgress[exerciseName]) {
+                exerciseProgress[exerciseName] = [];
+            }
+            
+            exerciseProgress[exerciseName].push({
+                date: date,
+                weight: weight,
+                sets: p.Series || p.sets || 0,
+                reps: p.Reps || p.reps || 0
+            });
+        }
+    });
+
+    // Tomar el ejercicio con más datos para el gráfico principal
+    const exerciseNames = Object.keys(exerciseProgress);
+    if (exerciseNames.length === 0) return [];
+
+    const mainExercise = exerciseNames.reduce((a, b) => 
+        exerciseProgress[a].length > exerciseProgress[b].length ? a : b
+    );
+
+    return exerciseProgress[mainExercise]
+        .sort((a, b) => new Date(a.date) - new Date(b.date))
+        .slice(-10); // Últimos 10 registros
+}
+
+// -------------------- Navegación --------------------
+function showTab(tabName, event) {
+    document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+    document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+    document.getElementById(tabName).classList.add('active');
+    if(event) event.target.classList.add('active');
+
+    if(tabName === 'dashboard') updateDashboard();
+    else if(tabName === 'routines') loadRoutines();
+}
+
+// -------------------- Cargar rutinas  --------------------
+async function loadRoutines() {
+    const container = document.getElementById('routinesContainer');
+    container.innerHTML = '<p style="color: #cbd5e1;">Cargando rutinas...</p>';
+
+    try {
+        const response = await fetch(API_BASE_URL_ROUTINE);
+        
+        if (!response.ok) {
+            throw new Error(`Error al cargar rutinas: ${response.status}`);
+        }
+        
+        routines = await response.json();
+
+        // Limpiar contenedor
+        container.innerHTML = '';
+
+        if (routines.length === 0) {
+            container.innerHTML = '<p style="color: #cbd5e1; font-style: italic;">No tienes rutinas creadas aún</p>';
+            return;
+        }
+
+        for (let r of routines) {
+            try {
+                const respEx = await fetch(`${API_BASE_URL_EXERCISE}/routine/${r.id}`);
+                let exercises = [];
+                
+                if (respEx.ok) {
+                    exercises = await respEx.json();
+                }
+
+                const routineCard = document.createElement('div');
+                routineCard.className = 'routine-card';
+routineCard.innerHTML = `
+    <div class="routine-header">
+        <h3>${r.name || r.Name || 'Sin nombre'}</h3>
+        <button class="delete-btn" onclick="deleteRoutine(${r.id})">🗑️ Eliminar</button>
+    </div>
+    ${exercises.length > 0 ?
+        exercises.map(ex => `
+            <div class="exercise">
+                <div class="exercise-info">
+                    <div class="exercise-name">${ex.name || ex.Name || 'Sin nombre'}</div>
+                    <div class="exercise-details">${ex.sets || ex.Sets || 0} series × ${ex.reps || ex.Reps || 0} reps - ${ex.weight || ex.Weight || 0}kg</div>
+                </div>
+                <div class="exercise-actions">
+                    <button class="progress-btn" onclick="openProgressModal('${ex.name || ex.Name}', ${ex.id}, ${r.id})">📈 Progreso</button>
+                    <button class="start-btn" onclick="startExerciseTimer('${ex.name || ex.Name}')">⏱️ Timer</button>
+                </div>
+            </div>
+        `).join('')
+        : '<p style="color: #cbd5e1; font-style: italic;">No hay ejercicios en esta rutina</p>'
+    }
+    `;
+                container.appendChild(routineCard);
+            } catch (exerciseError) {
+                console.warn(`Error cargando ejercicios para rutina ${r.id}:`, exerciseError);
+            }
+        }
+        
+    } catch (err) {
+        console.error('Error cargando rutinas:', err);
+        container.innerHTML = `<p style="color: #ef4444;">Error cargando rutinas: ${err.message}</p>`;
+    }
+}
+
+
+async function saveRoutine() {
+    const routineName = document.getElementById('routineName').value.trim();
+    if (!routineName || currentRoutine.exercises.length === 0) {
+        Swal.fire({
+            icon: 'warning',
+            title: 'Faltan datos',
+            text: 'Ingrese nombre y al menos un ejercicio',
+            confirmButtonColor: '#f59e0b',
+            background: '#1e293b',
+            color: '#fff'
+        });
+        return;
+    }
+
+    try {
+        // Crear rutina
+        const responseRoutine = await fetch(API_BASE_URL_ROUTINE, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ Name: routineName })
+        });
+        
+        if (!responseRoutine.ok) {
+            throw new Error(`Error al crear rutina: ${responseRoutine.status}`);
+        }
+        
+        const routineData = await responseRoutine.json();
+        console.log('routineData:', routineData);
+
+        const routineId = routineData?.routine?.id || routineData?.id;
+        if (!routineId) throw new Error('No se pudo obtener el ID de la rutina');
+
+        // Crear ejercicios y guardar progreso
+        for (let ex of currentRoutine.exercises) {
+            if (ex.sets <= 0 || ex.reps <= 0) {
+                throw new Error(`Valores inválidos para el ejercicio ${ex.name}: Sets=${ex.sets}, Reps=${ex.reps}`);
+            }
+
+            // Guardar ejercicio
+            const responseEx = await fetch(API_BASE_URL_EXERCISE, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    Name: ex.name,
+                    Sets: ex.sets,
+                    Reps: ex.reps,
+                    Weight: ex.weight,
+                    RoutineId: routineId
+                })
+            });
+
+            if (!responseEx.ok) {
+                const errorText = await responseEx.text();
+                throw new Error(`Error al crear ejercicio ${ex.name}: ${errorText}`);
+            }
+
+            const exerciseData = await responseEx.json();
+            const exerciseId = exerciseData?.exercise?.id || exerciseData?.id;
+            if (!exerciseId) throw new Error(`No se pudo obtener el ID del ejercicio ${ex.name}`);
+
+            // Guardar progreso inicial
+            const progressResponse = await fetch(API_BASE_URL_PROGRESS, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    RoutineId: routineId,
+                    ExerciseId: exerciseId,
+                    Ejercicio: ex.name,
+                    Series: ex.sets,
+                    Reps: ex.reps,
+                    ProgressValue: ex.weight,
+                    Fecha: new Date().toISOString()
+                })
+            });
+
+            if (!progressResponse.ok) {
+                console.warn(`Error al guardar progreso para ${ex.name}, pero continuando...`);
+            }
+        }
+
+        // Limpiar formulario
+        currentRoutine = { name: '', exercises: [] };
+        renderCurrentExercises();
+        document.getElementById('routineName').value = '';
+
+        Swal.fire({
+            icon: 'success',
+            title: 'Rutina guardada',
+            text: 'Tu rutina y progreso se han registrado',
+            confirmButtonColor: '#8b5cf6',
+            background: '#1e293b',
+            color: '#fff'
+        });
+
+        // Actualizar vistas
+        await Promise.all([loadRoutines(), updateDashboard()]);
+        
+    } catch (err) {
+        console.error('Error completo:', err);
+        Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: err.message,
+            confirmButtonColor: '#ef4444',
+            background: '#1e293b',
+            color: '#fff'
+        });
+    }
+}
+
+
+async function deleteRoutine(routineId) {
+    Swal.fire({
+        title: '¿Eliminar rutina?',
+        text: 'Esta acción eliminará la rutina y todos sus datos asociados',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#ef4444',
+        cancelButtonColor: '#6b7280',
+        confirmButtonText: 'Sí, eliminar',
+        cancelButtonText: 'Cancelar',
+        background: '#1e293b',
+        color: '#fff'
+    }).then(async (result) => {
+        if (result.isConfirmed) {
+            try {
+                const exercisesResponse = await fetch(`${API_BASE_URL_EXERCISE}/routine/${routineId}`);
+                let exercises = [];
+                
+                if (exercisesResponse.ok) {
+                    exercises = await exercisesResponse.json();
+                    
+                    for (const exercise of exercises) {
+                        try {
+                            await fetch(`${API_BASE_URL_PROGRESS}/exercise/${exercise.id}`, {
+                                method: 'DELETE'
+                            });
+                        } catch (err) {
+                            console.warn(`No se pudo eliminar progreso del ejercicio ${exercise.id}:`, err);
+                        }
+                    }
+                    
+                    try {
+                        await fetch(`${API_BASE_URL_EXERCISE}/routine/${routineId}`, {
+                            method: 'DELETE'
+                        });
+                    } catch (err) {
+                        console.warn(`No se pudieron eliminar ejercicios:`, err);
+                    }
+                }
+
+                const response = await fetch(`${API_BASE_URL_ROUTINE}/${routineId}`, {
+                    method: 'DELETE'
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`Error del servidor (${response.status}): ${errorText}`);
+                }
+
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Rutina eliminada',
+                    text: 'La rutina y todos sus datos han sido eliminados correctamente',
+                    confirmButtonColor: '#8b5cf6',
+                    background: '#1e293b',
+                    color: '#fff'
+                });
+
+                await Promise.all([loadRoutines(), updateDashboard()]);
+                
+            } catch (err) {
+                console.error('Error eliminando rutina:', err);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error al eliminar',
+                    text: `No se pudo eliminar la rutina: ${err.message}`,
+                    confirmButtonColor: '#ef4444',
+                    background: '#1e293b',
+                    color: '#fff'
+                });
+            }
+        }
+    });
+}
+
+
+function addExercise() {
+    const name = document.getElementById('exerciseName').value.trim();
+    const sets = parseInt(document.getElementById('exerciseSets').value) || 0;
+    const reps = parseInt(document.getElementById('exerciseReps').value) || 0;
+    const weight = parseFloat(document.getElementById('exerciseWeight').value) || 0;
+
+    if (!name) {
+        Swal.fire({
+            icon: 'warning',
+            title: 'Falta el nombre',
+            text: 'Ingrese un nombre para el ejercicio',
+            confirmButtonColor: '#f59e0b',
+            background: '#1e293b',
+            color: '#fff'
+        });
+        return;
+    }
+
+    if (sets <= 0 || reps <= 0) {
+        Swal.fire({
+            icon: 'warning',
+            title: 'Valores inválidos',
+            text: 'Sets y Reps deben ser mayores que 0',
+            confirmButtonColor: '#f59e0b',
+            background: '#1e293b',
+            color: '#fff'
+        });
+        return;
+    }
+
+    if (weight < 0) {
+        Swal.fire({
+            icon: 'warning',
+            title: 'Peso inválido',
+            text: 'El peso no puede ser negativo',
+            confirmButtonColor: '#f59e0b',
+            background: '#1e293b',
+            color: '#fff'
+        });
+        return;
+    }
+
+    const existingExercise = currentRoutine.exercises.find(ex => ex.name.toLowerCase() === name.toLowerCase());
+    if (existingExercise) {
+        Swal.fire({
+            icon: 'warning',
+            title: 'Ejercicio duplicado',
+            text: 'Ya existe un ejercicio con ese nombre en la rutina',
+            confirmButtonColor: '#f59e0b',
+            background: '#1e293b',
+            color: '#fff'
+        });
+        return;
+    }
+
+    currentRoutine.exercises.push({ name, sets, reps, weight });
+    renderCurrentExercises();
+
+    document.getElementById('exerciseName').value = '';
+    document.getElementById('exerciseSets').value = '3';
+    document.getElementById('exerciseReps').value = '10';
+    document.getElementById('exerciseWeight').value = '0';
+    document.getElementById('exerciseName').focus();
+
+    Swal.fire({
+        icon: 'success',
+        title: 'Ejercicio agregado',
+        text: `${name} agregado con ${sets}x${reps} - ${weight}kg`,
+        confirmButtonColor: '#8b5cf6',
+        background: '#1e293b',
+        color: '#fff',
+        timer: 2000,
+        timerProgressBar: true
+    });
+}
+
+function renderCurrentExercises(){
+    const container = document.getElementById('exerciseItems');
+    const list = document.getElementById('exerciseList');
+    if(currentRoutine.exercises.length>0){
+        list.style.display='block';
+        container.innerHTML=currentRoutine.exercises.map((ex, index) => `
+            <div class="exercise-item">
+                <span>${ex.name}</span>
+                <span>${ex.sets}x${ex.reps} - ${ex.weight}kg</span>
+                <button class="remove-exercise-btn" onclick="removeExercise(${index})" style="background: #ef4444; color: white; border: none; padding: 4px 8px; border-radius: 4px; margin-left: 10px;">✕</button>
+            </div>
+        `).join('');
+    } else list.style.display='none';
+}
+
+function removeExercise(index) {
+    currentRoutine.exercises.splice(index, 1);
+    renderCurrentExercises();
+}
+
+
+function formatTime(seconds){
+    const mins=Math.floor(seconds/60);
+    const secs=seconds%60;
+    return `${mins.toString().padStart(2,'0')}:${secs.toString().padStart(2,'0')}`;
+}
+
+function updateTimerDisplay(){
+    document.getElementById('timerDisplay').textContent=formatTime(currentTime);
+    const progress=((timerDuration-currentTime)/timerDuration)*100;
+    document.getElementById('progressBar').style.width=progress+'%';
+}
+
+function startTimer(){
+    if(!isRunning){
+        isRunning=true;
+        document.getElementById('startBtn').disabled=true;
+        document.getElementById('pauseBtn').disabled=false;
+        timerInterval=setInterval(()=>{
+            currentTime--;
+            updateTimerDisplay();
+            if(currentTime<=0){
+                resetTimer();
+                Swal.fire({
+                    icon:'success', 
+                    title:'¡Tiempo terminado!', 
+                    text:'¡Excelente trabajo! Vamos con el siguiente ejercicio.', 
+                    confirmButtonColor:'#8b5cf6', 
+                    background:'#1e293b', 
+                    color:'#fff'
+                });
+            }
+        },1000);
+    }
+}
+
+function pauseTimer(){
+    isRunning=false;
+    clearInterval(timerInterval);
+    document.getElementById('startBtn').disabled=false;
+    document.getElementById('pauseBtn').disabled=true;
+}
+
+function resetTimer(){
+    isRunning=false;
+    clearInterval(timerInterval);
+    timerDuration=parseInt(document.getElementById('timerDuration').value) || 60;
+    currentTime=timerDuration;
+    updateTimerDisplay();
+    document.getElementById('startBtn').disabled=false;
+    document.getElementById('pauseBtn').disabled=true;
+}
+
+function startExerciseTimer(exerciseName){
+    currentExercise=exerciseName;
+    document.getElementById('currentExerciseName').textContent=exerciseName;
+    document.getElementById('currentExerciseInfo').style.display='block';
+    showTab('timer');
+    resetTimer(); // Resetear el timer al iniciar un nuevo ejercicio
+}
+
+
+function drawProgressChart(progressData) {
+    const canvas = document.getElementById('progressChart');
+    if(!canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    canvas.width = canvas.offsetWidth || 600;
+    canvas.height = 300;
+
+    const padding = 60;
+    const chartWidth = canvas.width - 2*padding;
+    const chartHeight = canvas.height - 2*padding;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    if (progressData.length === 0) {
+        ctx.fillStyle = '#6b7280';
+        ctx.font = '16px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText('No hay datos de progreso disponibles', canvas.width/2, canvas.height/2);
+        return;
+    }
+
+    const data = progressData.slice(-10); // Últimos 10 puntos
+    const minWeight = Math.min(...data.map(d=>d.weight)) - 5;
+    const maxWeight = Math.max(...data.map(d=>d.weight)) + 5;
+
+    // Dibujar ejes
+    ctx.beginPath();
+    ctx.moveTo(padding, padding);
+    ctx.lineTo(padding, canvas.height - padding);
+    ctx.lineTo(canvas.width - padding, canvas.height - padding);
+    ctx.strokeStyle = '#4b5563';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Etiquetas del eje Y
+    ctx.fillStyle = '#9ca3af';
+    ctx.font = '12px Arial';
+    ctx.textAlign = 'right';
+    for(let i = 0; i <= 5; i++) {
+        const y = canvas.height - padding - (i/5) * chartHeight;
+        const weight = minWeight + (i/5) * (maxWeight - minWeight);
+        ctx.fillText(Math.round(weight) + 'kg', padding - 10, y + 4);
+    }
+
+    if(data.length === 1) {
+        // Solo un punto
+        const x = padding + chartWidth/2;
+        const y = canvas.height - padding - ((data[0].weight - minWeight)/(maxWeight - minWeight)) * chartHeight;
+        
+        ctx.fillStyle = '#8b5cf6';
+        ctx.beginPath();
+        ctx.arc(x, y, 8, 0, 2*Math.PI);
+        ctx.fill();
+        
+        ctx.fillStyle = '#cbd5e1';
+        ctx.textAlign = 'center';
+        ctx.fillText(data[0].weight + 'kg', x, y - 15);
+    } else {
+        // Múltiples puntos - dibujar línea
+        ctx.beginPath();
+        ctx.strokeStyle = '#8b5cf6';
+        ctx.lineWidth = 3;
+
+        data.forEach((point, index) => {
+            const x = padding + (index/(data.length-1)) * chartWidth;
+            const y = canvas.height - padding - ((point.weight - minWeight)/(maxWeight - minWeight)) * chartHeight;
+
+            if(index === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+
+            // Puntos
+            ctx.fillStyle = '#8b5cf6';
+            ctx.beginPath();
+            ctx.arc(x, y, 6, 0, 2*Math.PI);
+            ctx.fill();
+
+            // Etiquetas
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = '10px Arial';
+            ctx.textAlign = 'center';
+            const date = new Date(point.date);
+            ctx.fillText(`${date.getDate()}/${date.getMonth()+1}`, x, canvas.height - padding + 20);
+            ctx.fillText(point.weight + 'kg', x, y - 10);
+        });
+
+        ctx.stroke();
+    }
+
+    // Título del gráfico
+    ctx.fillStyle = '#f1f5f9';
+    ctx.font = 'bold 16px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText('Progreso de Entrenamiento', canvas.width/2, 30);
+}
+
+
+async function updateDashboard() {
+    try {
+        // Mostrar indicador de carga
+        const elements = {
+            routineCount: document.getElementById('routineCount'),
+            maxWeight: document.getElementById('maxWeightDisplay'),
+            streak: document.getElementById('streakDisplay')
+        };
+
+        // Mostrar loading
+        Object.values(elements).forEach(el => {
+            if(el) el.textContent = 'Cargando...';
+        });
+
+            // Obtener estadísticas reales
+            const stats = await getDashboardStats();
+            
+            console.log('Dashboard stats:', stats);
+
+            // Actualizar elementos del DOM
+            if(elements.routineCount) {
+                elements.routineCount.textContent = stats.totalRoutines;
+            }
+
+            if(elements.maxWeight) {
+                elements.maxWeight.textContent = stats.maxWeight > 0 ? `${stats.maxWeight}kg` : '0kg';
+            }
+
+            if(elements.streak) {
+                elements.streak.textContent = `Racha: ${stats.streak} días`;
+            }
+
+            // Actualizar contador de entrenamientos si existe
+            const totalWorkoutsElement = document.getElementById('totalWorkouts');
+            if(totalWorkoutsElement) {
+                totalWorkoutsElement.textContent = stats.totalWorkouts;
+            }
+
+            // Dibujar gráfico con datos reales
+            drawProgressChart(stats.recentProgress);
+
+        } catch (err) {
+            console.error('Error actualizando dashboard:', err);
+            
+            // Valores por defecto en caso de error
+            const elements = {
+                routineCount: document.getElementById('routineCount'),
+                maxWeight: document.getElementById('maxWeightDisplay'),
+                streak: document.getElementById('streakDisplay')
+            };
+
+            Object.entries(elements).forEach(([key, el]) => {
+                if(el) {
+                    el.textContent = key === 'maxWeight' ? '0kg' : '0';
+                }
+            });
+        }
+    }
+
+
+function openProgressModal(exerciseName, exerciseId, routineId) {
+    window.currentProgressExercise = { name: exerciseName, exerciseId, routineId };
+    
+    document.getElementById('modalExerciseName').value = exerciseName;
+    document.getElementById('modalDate').value = new Date().toISOString().split('T')[0];
+    document.getElementById('modalWeight').value = '';
+    document.getElementById('modalSets').value = '3';
+    document.getElementById('modalReps').value = '10';
+    document.getElementById('modalNotes').value = '';
+    
+    document.getElementById('progressModal').style.display = 'block';
+}
+
+
+function closeProgressModal() {
+    document.getElementById('progressModal').style.display = 'none';
+    window.currentProgressExercise = null;
+}
+
+
+async function saveProgress() {
+    if (!window.currentProgressExercise) return;
+
+    const weight = parseFloat(document.getElementById('modalWeight').value);
+    const date = document.getElementById('modalDate').value;
+    const sets = parseInt(document.getElementById('modalSets').value);
+    const reps = parseInt(document.getElementById('modalReps').value);
+    const notes = document.getElementById('modalNotes').value.trim();
+
+    if (!weight || weight <= 0) {
+        alert('Ingresa un peso válido mayor que 0');
+        return;
+    }
+
+    if (!date) {
+        alert('Selecciona una fecha para el progreso');
+        return;
+    }
+
+    try {
+        const response = await fetch(API_BASE_URL_PROGRESS, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                ExerciseId: window.currentProgressExercise.exerciseId,
+                RoutineId: window.currentProgressExercise.routineId,
+                Ejercicio: window.currentProgressExercise.name,
+                Series: sets,
+                Reps: reps,
+                ProgressValue: weight,
+                Fecha: new Date(date).toISOString(),
+                Notes: notes
+            })
+        });
+
+        if (response.ok) {
+            closeProgressModal();
+            alert('Progreso guardado correctamente');
+            updateDashboard();
+        } else {
+            alert('Error al guardar el progreso');
+        }
+    } catch (err) {
+        console.error('Error guardando progreso:', err);
+        alert('Error al guardar el progreso');
+    }
+}
+
+
+
+    async function recordProgress(exerciseId, routineId, weight, notes = '') {
+        try {
+            const response = await fetch(API_BASE_URL_PROGRESS, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    ExerciseId: exerciseId,
+                    RoutineId: routineId,
+                    ProgressValue: weight,
+                    Fecha: new Date().toISOString(),
+                    Notes: notes
+                })
+            });
+
+            if (response.ok) {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Progreso registrado',
+                    text: 'Tu progreso ha sido guardado correctamente',
+                    confirmButtonColor: '#8b5cf6',
+                    background: '#1e293b',
+                    color: '#fff',
+                    timer: 2000
+                });
+                
+                updateDashboard();
+            }
+        } catch (err) {
+            console.error('Error registrando progreso:', err);
+        }
+    }
+
+
+    document.addEventListener('DOMContentLoaded', async () => {
+        try {
+            // Verificar autenticación
+            const usuario = localStorage.getItem('usuario');
+            if(!usuario) {
+                window.location.href="/frontend/login.html";
+                return;
+            }
+
+            // Configurar timer inicial
+            updateTimerDisplay();   
+
+            // Mostrar loading en dashboard
+            const loadingElements = ['routineCount', 'maxWeightDisplay', 'streakDisplay'];
+            loadingElements.forEach(id => {
+                const el = document.getElementById(id);
+                if(el) el.textContent = 'Cargando...';
+            });
+
+            // Cargar datos iniciales
+            await Promise.all([
+                loadRoutines(),
+                updateDashboard()
+            ]);
+
+            console.log('Aplicación inicializada correctamente');
+
+        } catch (err) {
+            console.error('Error en la inicialización:', err);
+            
+            Swal.fire({
+                icon: 'error',
+                title: 'Error de inicialización',
+                text: 'Hubo un problema al cargar la aplicación. Por favor, recarga la página.',
+                confirmButtonColor: '#ef4444',
+                background: '#1e293b',
+                color: '#fff'
+            });
+        }
+    });
+
+
+
+    // Función para exportar datos de progreso
+    async function exportProgressData() {
+        try {
+            const progressData = await getProgressData();
+            const stats = await getDashboardStats();
+            
+            const exportData = {
+                exportDate: new Date().toISOString(),
+                stats: stats,
+                progressData: progressData,
+                routines: routines
+            };
+            
+            const dataStr = JSON.stringify(exportData, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(dataBlob);
+            link.download = `fitness_progress_${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+            
+            Swal.fire({
+                icon: 'success',
+                title: 'Datos exportados',
+                text: 'Tus datos de progreso han sido descargados',
+                confirmButtonColor: '#8b5cf6',
+                background: '#1e293b',
+                color: '#fff'
+            });
+            
+        } catch (err) {
+            console.error('Error exportando datos:', err);  
+            Swal.fire({
+                icon: 'error',
+                title: 'Error al exportar',
+                text: 'No se pudieron exportar los datos',
+                confirmButtonColor: '#ef4444',
+                background: '#1e293b',
+                color: '#fff'
+            });
+        }
+    }
+
+    // Función para limpiar datos antiguos 
+    async function cleanOldData(daysOld = 90) {
+        try {
+            const cutoffDate = new Date();
+            cutoffDate.setDate(cutoffDate.getDate() - daysOld);
+            
+            const result = await Swal.fire({
+                title: 'Limpiar datos antiguos',
+                text: `¿Eliminar datos de progreso anteriores a ${cutoffDate.toLocaleDateString()}?`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#f59e0b',
+                cancelButtonColor: '#6b7280',
+                confirmButtonText: 'Sí, limpiar',
+                cancelButtonText: 'Cancelar',
+                background: '#1e293b',
+                color: '#fff'
+            });
+            
+            if (result.isConfirmed) {
+                // Implementar la limpieza de datos antiguos
+    
+                console.log('Limpieza de datos antiguos solicitada');
+            }
+            
+        } catch (err) {
+            console.error('Error en limpieza de datos:', err);
+        }
+    }
+
+
+    async function syncData() {
+        try {
+            Swal.fire({
+                title: 'Sincronizando...',
+                text: 'Actualizando datos desde el servidor',
+                allowOutsideClick: false,
+                showConfirmButton: false,
+                willOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+            
+            await Promise.all([
+                loadRoutines(),
+                updateDashboard()
+            ]);
+            
+            Swal.fire({
+                icon: 'success',
+                title: 'Sincronización completa',
+                text: 'Todos los datos están actualizados',
+                confirmButtonColor: '#8b5cf6',
+                background: '#1e293b',
+                color: '#fff',
+                timer: 2000
+            });
+            
+        } catch (err) {
+            console.error('Error sincronizando datos:', err);
+            Swal.fire({
+                icon: 'error',
+                title: 'Error de sincronización',
+                text: 'No se pudieron sincronizar los datos. Verifica tu conexión.',
+                confirmButtonColor: '#ef4444',
+                background: '#1e293b',
+                color: '#fff'
+            });
+        }
+    }
+
+
+    async function checkBackendConnection() {
+        try {
+            const response = await fetch('/api/health', { method: 'GET', timeout: 5000 });
+            return response.ok;
+        } catch (err) {
+            console.warn('Backend no disponible:', err);
+            return false;
+        }
+    }
+
+
+    function handleNetworkError(error, context = '') {
+        console.error(`Error de red en ${context}:`, error);
+        
+        if (error.name === 'TypeError' && error.message.includes('fetch')) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Problema de conexión',
+                text: 'Verifica tu conexión a internet e intenta nuevamente',
+                confirmButtonColor: '#f59e0b',
+                background: '#1e293b',
+                color: '#fff'
+            });
+        }
+    }
+
+
+        function formatDate(dateString) {
+        try {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('es-ES', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric'
+            });
+        } catch (err) {
+            console.error('Error formateando fecha:', err);
+            return 'Fecha inválida';
+        }
+    }
+
+    // Función para formatear números de peso
+    function formatWeight(weight) {
+        const num = parseFloat(weight);
+        return isNaN(num) ? '0kg' : `${num.toFixed(1)}kg`;
+    }
+
+
+
+    // Manejar errores no capturados
+    window.addEventListener('unhandledrejection', (event) => {
+        console.error('Promise no manejada:', event.reason);
+        handleNetworkError(event.reason, 'Promise no manejada');
+    });
+
+
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+
+            setTimeout(() => {
+                updateDashboard();
+            }, 1000);
+        }
+    });
+
+
+
+
+    function debounce(func, wait) {
+        let timeout;
+        return function executedFunction(...args) {
+            const later = () => {
+                clearTimeout(timeout);
+                func(...args);
+            };
+            clearTimeout(timeout);
+            timeout = setTimeout(later, wait);
+        };
+    }
+
+    // Aplicar debounce a la actualización del dashboard
+    const debouncedUpdateDashboard = debounce(updateDashboard, 500);
+
+    // Función para mostrar notificaciones no intrusivas
+    function showToast(message, type = 'info', duration = 3000) {
+        // Crear elemento de notificación
+        const toast = document.createElement('div');
+        toast.className = `toast toast-${type}`;
+        toast.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 24px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            z-index: 10000;
+            transition: all 0.3s ease;
+            max-width: 300px;
+            word-wrap: break-word;
+        `;
+        
+        // Colores según tipo
+        const colors = {
+            success: '#10b981',
+            error: '#ef4444',
+            warning: '#f59e0b',
+            info: '#3b82f6'
+        };
+        
+        toast.style.backgroundColor = colors[type] || colors.info;
+        toast.textContent = message;
+        
+        document.body.appendChild(toast);
+        
+        // Animar entrada
+        setTimeout(() => {
+            toast.style.transform = 'translateX(0)';
+            toast.style.opacity = '1';
+        }, 10);
+        
+        // Remover después del tiempo especificado
+        setTimeout(() => {
+            toast.style.transform = 'translateX(100%)';
+            toast.style.opacity = '0';
+            setTimeout(() => {
+                if (toast.parentNode) {
+                    toast.parentNode.removeChild(toast);
+                }
+            }, 300);
+        }, duration);
+    }
+
+
+    const originalConsoleError = console.error;
+    console.error = function(...args) {
+        originalConsoleError.apply(console, args);
+        
+
+        const errorMsg = args.join(' ');
+        if (errorMsg.includes('fetch') || errorMsg.includes('network') || errorMsg.includes('connection')) {
+            showToast('Error de conexión detectado', 'error');
+        }
+    };
+
+
+
+    function calculateAdvancedStats(progressData) {
+        if (progressData.length === 0) return null;
+        
+        const weights = progressData.map(p => parseFloat(p.ProgressValue || p.peso || 0)).filter(w => w > 0);
+        
+        if (weights.length === 0) return null;
+        
+        const sortedWeights = [...weights].sort((a, b) => a - b);
+        const sum = weights.reduce((a, b) => a + b, 0);
+        
+        return {
+            min: Math.min(...weights),
+            max: Math.max(...weights),
+            avg: sum / weights.length,
+            median: sortedWeights[Math.floor(sortedWeights.length / 2)],
+            improvement: weights.length > 1 ? weights[weights.length - 1] - weights[0] : 0,
+            totalSessions: progressData.length
+        };
+    }
+
+
+
+    function setGoal(exerciseName, targetWeight, targetDate) {
+        const goals = JSON.parse(localStorage.getItem('fitnessGoals') || '[]');
+        
+        const newGoal = {
+            id: Date.now(),
+            exerciseName,
+            targetWeight,
+            targetDate,
+            createdDate: new Date().toISOString(),
+            completed: false
+        };
+        
+        goals.push(newGoal);
+        localStorage.setItem('fitnessGoals', JSON.stringify(goals));
+        
+        showToast(`Meta establecida: ${targetWeight}kg en ${exerciseName}`, 'success');
+    }
+
+    function checkGoals() {
+        const goals = JSON.parse(localStorage.getItem('fitnessGoals') || '[]');
+        const activeGoals = goals.filter(g => !g.completed);
+        
+        // Verificar si alguna meta se cumplió
+        activeGoals.forEach(async (goal) => {
+            const progressData = await getProgressData();
+            const exerciseProgress = progressData.filter(p => 
+                (p.Ejercicio || p.ejercicio || '').toLowerCase() === goal.exerciseName.toLowerCase()
+            );
+            
+            if (exerciseProgress.length > 0) {
+                const maxWeight = Math.max(...exerciseProgress.map(p => parseFloat(p.ProgressValue || p.peso || 0)));
+                
+                if (maxWeight >= goal.targetWeight) {
+                    goal.completed = true;
+                    localStorage.setItem('fitnessGoals', JSON.stringify(goals));
+                    
+                    Swal.fire({
+                        icon: 'success',
+                        title: '🎉 ¡Meta alcanzada!',
+                        text: `Has logrado ${goal.targetWeight}kg en ${goal.exerciseName}`,
+                        confirmButtonColor: '#8b5cf6',
+                        background: '#1e293b',
+                        color: '#fff'
+                    });
+                }
+            }
+        });
+    }
+
+    // Verificar metas cada vez que se actualiza el dashboard
+    const originalUpdateDashboard = updateDashboard;
+    updateDashboard = async function() {
+        await originalUpdateDashboard();
+        checkGoals();
+    };
+
+    //  Inicialización 
+    document.addEventListener('DOMContentLoaded', () => {
+        updateTimerDisplay();
+
+        const usuario = localStorage.getItem('usuario');
+        if(!usuario) window.location.href="/frontend/login.html";
+
+        loadRoutines();
+        updateDashboard();
+    });
+
+       // Logout 
+    document.getElementById('btn-logout').onclick = () => {
+        localStorage.removeItem('usuario');
+        window.location.href="/frontend/login.html";
+    };
+
+
+    // Cerrar modal al hacer clic fuera
+window.onclick = function(event) {
+    const modal = document.getElementById('progressModal');
+    if (event.target === modal) {
+        closeProgressModal();
+    }
+}
+    </script>
+</body>
+</html>
