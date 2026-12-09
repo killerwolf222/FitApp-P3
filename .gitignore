@@ -421,3 +421,8 @@ FodyWeavers.xsd
 appsettings.Development.json
 Migraciones_SQLServer_Respaldo/
 secrets.json
+# Archivos de Python
+__pycache__/
+.pytest_cache/
+*.pyc
+.env

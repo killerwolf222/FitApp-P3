@@ -794,14 +794,15 @@ async function getDashboardStats() {
         if (progressData.length > 0) {
             // Buscar peso máximo en diferentes campos posibles
             const weights = progressData.map(p => {
-                const weight = parseFloat(
-                    p.ProgressValue || 
-                    p.peso || 
-                    p.Weight || 
-                    p.weight || 
-                    p.Peso || 
-                    0
-                );
+const weight = parseFloat(
+    p.progressValue ??
+    p.ProgressValue ??
+    p.peso ??
+    p.Weight ??
+    p.weight ??
+    p.Peso ??
+    0
+);
                 return isNaN(weight) ? 0 : weight;
             }).filter(w => w > 0);
             
@@ -873,7 +874,7 @@ function processProgressForChart(progressData) {
     progressData.forEach(p => {
         const exerciseName = p.Ejercicio || p.ejercicio || p.ExerciseName || 'Sin nombre';
         const date = new Date(p.Fecha || p.fecha || p.date).toISOString().split('T')[0];
-        const weight = parseFloat(p.ProgressValue || p.peso || p.Weight || p.weight || 0);
+const weight = parseFloat(p.progressValue ?? p.ProgressValue ?? p.peso ?? p.Weight ?? p.weight ?? 0);
 
         if (weight > 0) {
             if (!exerciseProgress[exerciseName]) {
@@ -883,7 +884,7 @@ function processProgressForChart(progressData) {
             exerciseProgress[exerciseName].push({
                 date: date,
                 weight: weight,
-                sets: p.Series || p.sets || 0,
+                sets: p.series || p.Series || p.sets || 0,
                 reps: p.Reps || p.reps || 0
             });
         }
